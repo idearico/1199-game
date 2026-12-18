@@ -434,7 +434,7 @@
       </div>
       <div class="panel">
         <div class="field">
-          <label>회사명 / 과정명</label>
+          <label>회사명 / 과정명 (필수)</label>
           <input type="text" id="setup-company" placeholder="예: 리더십 워크숍" />
         </div>
         <div class="field">
@@ -780,7 +780,15 @@
     }
 
     async function createRoom() {
-      const companyName = document.getElementById('setup-company').value.trim() || '1199 워크숍';
+      const companyInput = document.getElementById('setup-company');
+      const companyName = companyInput.value.trim();
+
+      if (!companyName) {
+        showToast('회사명 / 과정명(방 이름)을 입력해 주세요!');
+        companyInput.focus();
+        return;
+      }
+
       const code = generateRoomCode();
       role = 'host';
       currentRoomCode = code;
@@ -1091,7 +1099,6 @@
       const aliveIds = Object.keys(players).filter(id => !players[id].eliminated);
       if (aliveIds.length < 2) return showToast('매칭할 생존 참가자가 2명 이상 필요합니다.');
 
-      // Shuffle
       for (let i = aliveIds.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [aliveIds[i], aliveIds[j]] = [aliveIds[j], aliveIds[i]];
@@ -1432,10 +1439,8 @@
         carryEl.classList.add('hidden');
       }
 
-      // Always render full 9-round scoreboard
       document.getElementById('player-scoreboard-container').innerHTML = buildFullScoreboardHTML(targetIds, myPlayerId);
 
-      // Hand Deck (Hidden if spectator)
       const handPanel = document.getElementById('player-hand-panel');
       handPanel.classList.toggle('hidden', !!p.eliminated);
       if (p.eliminated) return;
